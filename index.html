@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#06040F" />
+    <meta name="description" content="Orbit Hopper — one tap to slingshot from Fiat to the Moon." />
+    <title>Orbit Hopper</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="game" aria-label="Orbit Hopper"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="hud" id="hud" hidden>
+      <div class="stat">
+        <span class="label">SCORE</span>
+        <span class="value" id="score">0</span>
+      </div>
+      <div class="combo-slot">
+        <div class="combo" id="combo">x2</div>
+      </div>
+      <div class="hud-right">
+        <div class="stat right">
+          <span class="label">BEST</span>
+          <span class="value" id="best">0</span>
+        </div>
+        <button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+        <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor" stroke="none"/>
+          <path d="M16 9.5a4 4 0 0 1 0 5" stroke-linecap="round"/>
+          <path d="M18 7a7 7 0 0 1 0 10" stroke-linecap="round"/>
+        </svg>
+        <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M4 10v4h3l5 4V6L7 10H4z" fill="currentColor" stroke="none"/>
+          <path d="M16 10l5 5M21 10l-5 5" stroke-linecap="round"/>
+        </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="title">
+      <div class="mark">MOONPAY FAN ARCADE</div>
+      <h1>ORBIT<br />HOPPER</h1>
+      <p class="lede">Tap to slingshot. Chain the hop before the orbit closes.</p>
+      <p class="cta">TAP ANYWHERE TO START</p>
+      <div class="route" aria-label="Route">
+        <b>FIAT</b><i>→</i><b>BTC</b><i>→</i><b>ETH</b><i>→</i><b>SOL</b><i>→</i><b>USDC</b><i>→</i><b>MOON</b>
+      </div>
+    </div>
+
+    <div id="hint" hidden>TAP WHEN IT GLOWS</div>
+    <div id="keys" hidden>SPACE RELEASE · R RETRY · M MUTE</div>
+
+    <div id="over" hidden>
+      <div class="card">
+        <p class="cause" id="cause">LOST IN THE VOID</p>
+        <p class="cause-line" id="cause-line">The next planet never caught you.</p>
+        <div class="rank" id="rank">SPACE DUST</div>
+        <p class="rank-line" id="rank-line">Tap when it glows.</p>
+        <div class="final" id="final">0</div>
+        <div class="meta" id="meta">BEST 0</div>
+        <div class="actions">
+          <button class="primary" id="again" type="button">PLAY AGAIN</button>
+          <button class="ghost" id="share" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+              <path d="M14.7 3h3.6l-7.9 9 9.3 9h-3.3l-6.2-6.4L6.2 21H2.6l8.4-9.6L2.1 3h3.4l5.6 5.8L14.7 3zm-1.3 16.2h1.8L6.7 4.7H4.8l8.6 14.5z"/>
+            </svg>
+            SHARE ON X
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
