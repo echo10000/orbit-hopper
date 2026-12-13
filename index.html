@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#06040F" />
-    <meta name="description" content="Orbit Hopper — one tap to slingshot from Fiat to the Moon." />
+    <meta name="description" content="Orbit Hopper — a MoonPay one-tap slingshot from Fiat to the Moon." />
     <title>Orbit Hopper</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
@@ -17,8 +17,21 @@
         <span class="label">SCORE</span>
         <span class="value" id="score">0</span>
       </div>
-      <div class="combo-slot">
-        <div class="combo" id="combo">x2</div>
+      <div class="hud-center">
+        <nav class="ramp" id="ramp" aria-label="On-ramp progress">
+          <ol id="ramp-stops">
+            <li><span class="node" aria-hidden="true"></span><span>FIAT</span></li>
+            <li><span class="node" aria-hidden="true"></span><span>BTC</span></li>
+            <li><span class="node" aria-hidden="true"></span><span>ETH</span></li>
+            <li><span class="node" aria-hidden="true"></span><span>SOL</span></li>
+            <li><span class="node" aria-hidden="true"></span><span>USDC</span></li>
+            <li><span class="node" aria-hidden="true"></span><span>MOON</span></li>
+          </ol>
+          <div class="beyond" id="beyond" hidden title="Deep space" aria-label="Deep space">∞</div>
+        </nav>
+        <div class="combo-slot">
+          <div class="combo" id="combo">x2</div>
+        </div>
       </div>
       <div class="hud-right">
         <div class="stat right">
@@ -40,12 +53,43 @@
     </header>
 
     <div id="title">
-      <div class="mark">MOONPAY FAN ARCADE</div>
-      <h1>ORBIT<br />HOPPER</h1>
-      <p class="lede">Tap to slingshot. Chain the hop before the orbit closes.</p>
-      <p class="cta">TAP ANYWHERE TO START</p>
-      <div class="route" aria-label="Route">
-        <b>FIAT</b><i>→</i><b>BTC</b><i>→</i><b>ETH</b><i>→</i><b>SOL</b><i>→</i><b>USDC</b><i>→</i><b>MOON</b>
+      <div class="brand">
+        <div class="emblem" aria-hidden="true">
+          <svg viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="crescent-fill" x1="14" y1="16" x2="46" y2="66">
+                <stop offset="0" stop-color="#FFFFFF"/>
+                <stop offset="0.42" stop-color="#E9D5FF"/>
+                <stop offset="1" stop-color="#C084FC"/>
+              </linearGradient>
+              <mask id="crescent-mask">
+                <rect width="80" height="80" fill="black"/>
+                <circle cx="34" cy="40" r="18" fill="white"/>
+                <circle cx="46" cy="33" r="15" fill="black"/>
+              </mask>
+            </defs>
+            <circle cx="34" cy="40" r="18" fill="url(#crescent-fill)" mask="url(#crescent-mask)"/>
+          </svg>
+        </div>
+        <div class="moon-badge">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <defs>
+              <mask id="badge-moon">
+                <rect width="16" height="16" fill="black"/>
+                <circle cx="7" cy="8" r="5" fill="white"/>
+                <circle cx="10" cy="6.4" r="4.1" fill="black"/>
+              </mask>
+            </defs>
+            <circle cx="7" cy="8" r="5" fill="#F5F3FF" mask="url(#badge-moon)"/>
+          </svg>
+          MADE FOR @MOONPAY
+        </div>
+        <p class="badge-sub">FIAT → CRYPTO → MOON</p>
+      </div>
+      <div class="title-copy">
+        <h1>ORBIT<br />HOPPER</h1>
+        <p class="lede">Tap to slingshot. Chain the hop before the orbit closes.</p>
+        <p class="cta">TAP ANYWHERE TO START</p>
       </div>
     </div>
 

@@ -40,19 +40,22 @@ function run(cmd, args) {
 const clock = Date.now()
 await page.goto('http://127.0.0.1:4173/', { waitUntil: 'networkidle' })
 await page.evaluate(() => document.fonts.ready)
-await page.waitForFunction(() => {
-  const s = window.__ORBIT__.snapshot()
-  return s.phase === 'title' && s.timeUntil > 0.65 && s.timeUntil < 1.35
-}, { timeout: 6000 })
-await page.waitForTimeout(350)
-await page.mouse.click(640, 430)
+await page.waitForFunction(() => window.__ORBIT__.snapshot().phase === 'title', { timeout: 6000 })
+const badge = (await page.locator('.moon-badge').innerText()).replace(/\s+/g, ' ').trim()
+const subtitle = (await page.locator('.badge-sub').innerText()).replace(/\s+/g, ' ').trim()
+if (!badge.includes('MADE FOR @MOONPAY')) throw new Error(`badge: ${badge}`)
+if (subtitle !== 'FIAT → CRYPTO → MOON') throw new Error(`subtitle: ${subtitle}`)
+await page.waitForTimeout(250)
+await shoot('orbit-hopper-title')
+await page.waitForTimeout(1450)
+await page.mouse.click(640, 220)
 
-let flightShot = false
-let captureShot = false
+let hudShot = false
 let died = null
-const playUntil = clock + 16800
+let reachedMoon = false
+const playUntil = clock + 18500
 
-while (Date.now() < playUntil && !died) {
+while (Date.now() < playUntil && !died && !reachedMoon) {
   const launched = await page.evaluate(() => new Promise((resolve) => {
     const started = performance.now()
     const tick = () => {
@@ -103,10 +106,6 @@ while (Date.now() < playUntil && !died) {
     died = mid
     break
   }
-  if (!flightShot && mid.phase === 'flight' && mid.hops >= 2) {
-    await shoot('orbit-hopper-flight')
-    flightShot = true
-  }
   await page.waitForFunction(() => {
     const s = window.__ORBIT__.snapshot()
     return s.phase === 'dead' || s.phase === 'hitstop' || s.phase === 'settle' || (s.phase === 'orbit' && s.sinceCapture > 0.05)
@@ -116,15 +115,19 @@ while (Date.now() < playUntil && !died) {
     died = landed
     break
   }
-  if (!captureShot && landed.hops >= 5) {
-    await shoot('orbit-hopper-capture')
-    captureShot = true
+  if (landed.planet === 'MOON' && landed.hops >= 5) {
+    reachedMoon = true
+    await shoot('orbit-hopper-hud')
+    hudShot = true
+    await page.waitForTimeout(1100)
+    break
   }
 }
 
-const tail = 18200 - (Date.now() - clock)
-if (tail > 0) await page.waitForTimeout(tail)
-console.log('record wall ms', Date.now() - clock, 'flight', flightShot, 'capture', captureShot, 'died', died)
+const elapsed = Date.now() - clock
+if (elapsed < 15500) await page.waitForTimeout(15500 - elapsed)
+const clipSeconds = Math.min(19.6, Math.max(15.2, (Date.now() - clock) / 1000))
+console.log('record wall ms', Date.now() - clock, 'hud', hudShot, 'moon', reachedMoon, 'died', died, 'clip', clipSeconds)
 
 const video = page.video()
 await context.close()
@@ -137,7 +140,7 @@ await run('ffmpeg', [
   '-y',
   '-i', webm,
   '-an',
-  '-t', '18.5',
+  '-t', String(clipSeconds),
   '-vf', 'fps=30,scale=1280:720:flags=lanczos,format=yuv420p',
   '-c:v', 'libx264',
   '-profile:v', 'high',
@@ -160,4 +163,4 @@ if (errors.length) {
   throw new Error(`console errors: ${errors.length}`)
 }
 if (died) throw new Error(`run died on ${died.planet} cause ${died.death}`)
-if (!flightShot || !captureShot) throw new Error(`missing shots flight=${flightShot} capture=${captureShot}`)
+if (!hudShot || !reachedMoon) throw new Error(`missing shots hud=${hudShot} moon=${reachedMoon}`)

@@ -1,4 +1,4 @@
-import { hopPoints } from './content'
+import { captureCallout, hopPoints } from './content'
 import { growChain, type ChainCursor } from './galaxy'
 import {
   TAU,
@@ -171,6 +171,7 @@ function popup(
   size: number,
   slot: number,
   at?: { x: number; y: number },
+  max = 1.05,
 ): void {
   let x = s.x
   let y = s.y
@@ -187,7 +188,7 @@ function popup(
       y = planet.y + (dy / len) * (len + 108)
     }
   }
-  s.popups.push({ x, y, text, color, size, slot, life: 0, max: 1.05 })
+  s.popups.push({ x, y, text, color, size, slot, life: 0, max })
   if (s.popups.length > 8) s.popups.splice(0, s.popups.length - 8)
 }
 
@@ -453,6 +454,7 @@ function doLaunch(s: State, events: GameEvent[]): void {
 }
 
 function doCapture(s: State, events: GameEvent[]): void {
+  const fromName = s.planets[s.index]?.name ?? ''
   const planet = s.planets[s.targetIndex]
   const combo = s.pendingQuick ? s.combo + 1 : 1
   const perfect = s.perfect
@@ -495,8 +497,10 @@ function doCapture(s: State, events: GameEvent[]): void {
     color: '#F5D0FE',
     kind: 'ring',
   })
+  const callout = captureCallout(fromName, planet.name, perfect)
+  const banner = planet.moon || fromName === 'FIAT'
   popup(s, `+${points}`, '#FFFFFF', 22, 0)
-  if (perfect) popup(s, 'SWISH!', '#F5D0FE', 28, 1)
+  popup(s, callout, '#F5D0FE', banner ? 26 : 24, 1, undefined, 1.28)
   if (combo >= 2) popup(s, `x${combo} COMBO`, '#FDE68A', 18, 2)
   events.push({ type: 'capture', combo, perfect })
   ensureHorizon(s)
@@ -552,9 +556,16 @@ function checkHazards(s: State, dt: number, events: GameEvent[]): boolean {
     const dy = h.y - s.y
     const dist = Math.hypot(dx, dy) || 1
     if (h.kind === 'gas') {
-      if (dist < h.radius + CONFIG.orbRadius) {
+      const touch = h.radius + CONFIG.orbRadius
+      if (dist < touch) {
         die(s, 'gas', events)
         return true
+      }
+      if (!h.grazed && dist < touch + 26) {
+        h.grazed = true
+        if (!s.popups.some((p) => p.text === 'ZERO GAS!')) {
+          popup(s, 'ZERO GAS!', '#E9D5FF', 24, 1, { x: s.x, y: s.y }, 1.2)
+        }
       }
     } else {
       if (dist < h.radius) {

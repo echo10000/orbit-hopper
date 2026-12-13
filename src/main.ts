@@ -37,6 +37,9 @@ const metaEl = must('#meta')
 const muteBtn = must<HTMLButtonElement>('#mute')
 const againBtn = must<HTMLButtonElement>('#again')
 const shareBtn = must<HTMLButtonElement>('#share')
+const rampStops = must('#ramp-stops')
+const beyondEl = must('#beyond')
+const rampItems = [...rampStops.querySelectorAll('li')]
 
 function must<T extends Element = HTMLElement>(sel: string): T {
   const node = document.querySelector<T>(sel)
@@ -134,6 +137,7 @@ function syncDom(): void {
       if (combo) bump(comboEl)
       shownCombo = combo
     }
+    syncRamp()
   }
 
   if (dead) {
@@ -153,6 +157,19 @@ function syncDom(): void {
     bestSaved = state.best
     writeStore(BEST_KEY, String(state.best))
   }
+}
+
+function syncRamp(): void {
+  const index = state.index
+  const past = index >= rampItems.length
+  rampItems.forEach((li, i) => {
+    const current = !past && i === index
+    li.classList.toggle('now', current)
+    li.classList.toggle('on', past || i < index)
+    if (current) li.setAttribute('aria-current', 'step')
+    else li.removeAttribute('aria-current')
+  })
+  beyondEl.hidden = !past
 }
 
 function playEvents(events: GameEvent[]): void {

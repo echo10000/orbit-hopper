@@ -182,6 +182,8 @@ function drawPlanet(ctx: CanvasRenderingContext2D, planet: Planet, time: number)
   ctx.lineWidth = 8
   ctx.stroke()
 
+  if (planet.moon) drawCrescentHighlight(ctx, x, y, r, 0.5)
+
   const spec = ctx.createRadialGradient(x - r * 0.36, y - r * 0.42, 0, x - r * 0.28, y - r * 0.34, r * 0.62)
   spec.addColorStop(0, 'rgba(255,255,255,0.9)')
   spec.addColorStop(0.22, 'rgba(255,255,255,0.28)')
@@ -377,6 +379,22 @@ function drawOrb(ctx: CanvasRenderingContext2D, s: State): void {
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'
   ctx.lineWidth = 1.25
   ctx.stroke()
+  drawCrescentHighlight(ctx, s.x, s.y, r, 0.92)
+}
+
+function drawCrescentHighlight(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number): void {
+  ctx.save()
+  ctx.translate(x - r * 0.02, y - r * 0.06)
+  ctx.rotate(-0.72)
+  ctx.beginPath()
+  ctx.arc(0, 0, r * 0.62, -2.4, -0.2)
+  ctx.strokeStyle = `rgba(255, 250, 255, ${alpha})`
+  ctx.lineWidth = Math.max(1.15, r * 0.045)
+  ctx.lineCap = 'round'
+  ctx.shadowColor = '#7D00FF'
+  ctx.shadowBlur = Math.max(5, r * 0.28)
+  ctx.stroke()
+  ctx.restore()
 }
 
 function drawParticles(ctx: CanvasRenderingContext2D, s: State): void {
@@ -465,9 +483,11 @@ function drawLabels(ctx: CanvasRenderingContext2D, s: State, w: number, h: numbe
     ctx.scale(scale, scale)
     ctx.globalAlpha = Math.max(0, alpha)
     ctx.font = `800 ${popup.size}px Syne, Outfit, sans-serif`
-    ctx.letterSpacing = '0.04em'
+    ctx.letterSpacing = '0.06em'
     ctx.lineWidth = 5
     ctx.strokeStyle = 'rgba(6, 4, 15, 0.72)'
+    ctx.shadowColor = 'rgba(125, 0, 255, 0.85)'
+    ctx.shadowBlur = 16
     ctx.strokeText(popup.text, 0, 0)
     ctx.fillStyle = popup.color
     ctx.fillText(popup.text, 0, 0)
@@ -504,7 +524,7 @@ export function render(
   drawNebula(ctx, 40, -30, 420, '#5B21B6', 0.22)
   drawNebula(ctx, 620, -180, 360, '#7D00FF', 0.16)
   drawNebula(ctx, 180, 280, 300, '#A855F7', 0.1)
-  drawSaucer(ctx, s.time)
+  if (s.phase !== 'title') drawSaucer(ctx, s.time)
 
   for (const planet of s.planets) {
     if (!inView(s, planet.x, planet.y, 220, w, h)) continue

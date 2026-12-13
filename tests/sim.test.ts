@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hopPoints, rankFor, shareText, shareUrl } from '../src/content'
+import { captureCallout, hopPoints, rankFor, shareText, shareUrl } from '../src/content'
 import { idealAngle, tangent } from '../src/math'
 import {
   aimAlignment,
@@ -178,6 +178,25 @@ describe('a skilled run', () => {
     expect(s.score).toBe(hopPoints(0, 1, true))
   })
 
+  it('cheers a near miss on a gas rock', () => {
+    const s = playPerfect(9, 2)
+    const gas = s.hazards.find((h) => h.kind === 'gas')
+    expect(gas).toBeTruthy()
+    if (!gas) return
+    s.phase = 'flight'
+    s.flightTime = 0.35
+    s.vx = 0
+    s.vy = 0
+    s.prevDist = 1e9
+    s.targetIndex = s.index + 1
+    const touch = gas.radius + CONFIG.orbRadius
+    s.x = gas.x + touch + 14
+    s.y = gas.y
+    step(s, 1 / 120, NO_INPUT, VIEW)
+    expect(s.death).toBeNull()
+    expect(s.popups.some((p) => p.text === 'ZERO GAS!')).toBe(true)
+  })
+
   it('keeps the first legs clear, then brings in gas and rugpulls', () => {
     const early = playPerfect(9, 1)
     expect(early.hazards.some((h) => h.kind === 'gas')).toBe(false)
@@ -208,9 +227,26 @@ describe('score, rank, and sharing', () => {
     expect(text).toContain('12,400')
     expect(text).toContain('@moonpay')
     expect(text).toContain('MOON')
+    expect(text).toContain('https://echo10000.github.io/orbit-hopper/')
     const url = shareUrl(text)
     expect(url.startsWith('https://x.com/intent/post?text=')).toBe(true)
     expect(decodeURIComponent(url)).toContain('@moonpay')
+    expect(decodeURIComponent(url)).toContain('https://echo10000.github.io/orbit-hopper/')
+  })
+
+  it('names captures like an on-ramp', () => {
+    expect(captureCallout('FIAT', 'BTC', true)).toBe('ON-RAMPED!')
+    expect(captureCallout('FIAT', 'BTC', false)).toBe('ON-RAMPED!')
+    expect(captureCallout('BTC', 'ETH', true)).toBe('SWISH!')
+    expect(captureCallout('ETH', 'SOL', false)).toBe('INSTANT SWAP!')
+    expect(captureCallout('USDC', 'MOON', true)).toBe('TO THE MOON!')
+    expect(captureCallout('USDC', 'MOON', false)).toBe('TO THE MOON!')
+    const first = playPerfect(4, 1)
+    expect(first.planets[first.index].name).toBe('BTC')
+    expect(first.popups.some((p) => p.text === 'ON-RAMPED!')).toBe(true)
+    const chain = playPerfect(9, 2)
+    expect(chain.planets[chain.index].name).toBe('ETH')
+    expect(chain.popups.some((p) => p.text === 'SWISH!')).toBe(true)
   })
 
   it('restarts instantly and keeps the best', () => {

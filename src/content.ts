@@ -30,9 +30,19 @@ export function deathCopy(cause: DeathCause | null): { title: string; line: stri
   return { title: 'LOST IN THE VOID', line: 'The next planet never caught you.' }
 }
 
+export const PLAY_URL = 'https://echo10000.github.io/orbit-hopper/'
+
 export function shareText(score: number, hops: number, combo: number, planet: string): string {
   const hopWord = hops === 1 ? 'hop' : 'hops'
-  return `I scored ${score.toLocaleString('en-US')} in Orbit Hopper — ${hops} ${hopWord}, x${combo} combo, last seen at ${planet}. @moonpay`
+  return `I scored ${score.toLocaleString('en-US')} in Orbit Hopper — ${hops} ${hopWord}, x${combo} combo, last seen at ${planet}. @moonpay ${PLAY_URL}`
+}
+
+/** One floating line for a clean capture. Special hops keep a single callout. */
+export function captureCallout(from: string, to: string, perfect: boolean): string {
+  if (to === 'MOON') return 'TO THE MOON!'
+  if (from === 'FIAT' && to === 'BTC') return 'ON-RAMPED!'
+  if (perfect) return 'SWISH!'
+  return 'INSTANT SWAP!'
 }
 
 export function shareUrl(text: string): string {

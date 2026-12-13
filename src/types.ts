@@ -34,6 +34,7 @@ export interface Hazard {
   orbitR: number
   omega: number
   radius: number
+  grazed?: boolean
 }
 
 export interface Particle {
